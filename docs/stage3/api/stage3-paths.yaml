@@ -1,0 +1,176 @@
+# Русские summaries/descriptions и примеры запросов для существующих runtime-маршрутов.
+# Параметры, статусы, ответы и схемы берутся только из FastAPI.
+paths:
+  /api/cart/items/{item_id}:
+    patch:
+      summary: Изменить количество позиции в корзине
+      description: FR-07. Количество задаётся целиком, не прибавляется. Больше остатка поставить нельзя.
+      requestExamples:
+        application/json:
+          default:
+            value:
+              quantity: 3
+    delete:
+      summary: Удалить позицию из корзины
+      description: FR-07. Чужая или несуществующая позиция — 404.
+  /api/pickup-points:
+    get:
+      summary: Пункты выдачи для самовывоза
+  /api/orders:
+    post:
+      summary: Оформить заказ из корзины
+      description: 'FR-08, NFR-08. В одной транзакции проверяет и списывает остатки, создаёт заказ со статусом `new`
+
+        и сроком оплаты `expires_at`, очищает корзину. Повтор с тем же `Idempotency-Key` возвращает
+
+        уже созданный заказ с кодом 200 и не создаёт второй.
+
+        '
+      requestExamples:
+        application/json:
+          courier:
+            summary: Курьер
+            value:
+              delivery_method: courier
+              delivery_address: Москва, ул. Тверская, д. 10, кв. 5
+              contact_phone: '+79001112233'
+              comment: Позвонить за час
+          pickup:
+            summary: Самовывоз
+            value:
+              delivery_method: pickup
+              pickup_point_id: 1
+              contact_phone: '+79001112233'
+    get:
+      summary: История заказов покупателя
+      description: FR-10. Только заказы текущего пользователя, новые сверху.
+  /api/orders/{order_id}:
+    get:
+      summary: Заказ покупателя с составом, платежами и историей статусов
+      description: FR-10. Чужой заказ — 404, а не 403, чтобы нельзя было перебором узнать, какие номера существуют.
+  /api/orders/{order_id}/cancel:
+    post:
+      summary: Отменить неоплаченный заказ
+      description: Только статус `new`. Списанный под заказ остаток возвращается на склад.
+  /api/orders/{order_id}/payments:
+    post:
+      summary: Начать оплату заказа
+      description: 'FR-09, NFR-09. Создаёт платёж `pending` и возвращает `confirmation_url` — страницу платёжного
+
+        сервиса, где покупатель вводит карту. Номер карты на наш сервер не приходит.
+
+        `Idempotency-Key` обязателен: повтор с тем же ключом возвращает тот же платёж с кодом 200.
+
+        '
+  /api/payments/{payment_id}:
+    get:
+      summary: Статус платежа
+      description: Фронт опрашивает его после возврата со страницы платёжного сервиса.
+  /api/test-provider/payments/{provider_payment_id}:
+    post:
+      summary: 'Тестовый платёжный сервис: результат оплаты'
+      description: 'Работает только при `PAYMENT_PROVIDER=test`, иначе 404. Играет роль уведомления от платёжного
+
+        сервиса. Повторное уведомление ничего не меняет и возвращает 200.
+
+        '
+      requestExamples:
+        application/json:
+          default:
+            value:
+              result: succeeded
+  /api/admin/products:
+    get:
+      summary: Товары для админки, включая скрытые
+    post:
+      summary: Создать товар
+      description: FR-13. Варианты и фото добавляются отдельными запросами.
+      requestExamples:
+        application/json:
+          default:
+            value:
+              category_id: 1
+              name: Футболка с принтом
+              description: Хлопок 100%
+              gender: unisex
+              price: '1990.00'
+  /api/admin/products/{product_id}:
+    get:
+      summary: Товар со всеми вариантами и фото
+    patch:
+      summary: Изменить или скрыть товар
+      description: FR-13. Передаются только меняемые поля. Скрыть — `is_active false`, физически товар не удаляется.
+      requestExamples:
+        application/json:
+          default:
+            value:
+              price: '1790.00'
+              is_active: false
+  /api/admin/products/{product_id}/variants:
+    post:
+      summary: Добавить вариант товара (размер и цвет)
+      description: FR-14. Начальный остаток записывается в журнал движения остатков.
+      requestExamples:
+        application/json:
+          default:
+            value:
+              size: L
+              color: чёрный
+              sku: TSH-P-L-BLK
+              initial_stock: 10
+  /api/admin/variants/{variant_id}:
+    patch:
+      summary: Изменить или скрыть вариант
+      description: FR-14. Остаток здесь не меняется, для него есть корректировки.
+      requestExamples:
+        application/json:
+          default:
+            value:
+              is_active: false
+  /api/admin/variants/{variant_id}/stock-movements:
+    post:
+      summary: Корректировка остатка (+N или −N)
+      description: 'FR-14, NFR-08. Остаток меняется на `delta`, а не устанавливается числом, чтобы правка не затёрла
+
+        резерв покупателя, сделанный в ту же секунду. Уйти ниже нуля нельзя — 409.
+
+        '
+      requestExamples:
+        application/json:
+          default:
+            value:
+              delta: 5
+              comment: Поставка 05.11
+    get:
+      summary: Журнал движения остатка варианта
+  /api/admin/products/{product_id}/images:
+    post:
+      summary: Загрузить фото товара в MinIO
+      description: FR-13. JPEG, PNG или WebP до 5 МБ. Тип проверяется по содержимому файла, а не по расширению.
+  /api/admin/images/{image_id}:
+    patch:
+      summary: Изменить цвет или порядок фото
+    delete:
+      summary: Удалить фото
+      description: Удаляет строку в БД и файл в MinIO.
+  /api/admin/orders:
+    get:
+      summary: Все заказы с фильтрами
+      description: FR-15.
+  /api/admin/orders/{order_id}:
+    get:
+      summary: Любой заказ с составом, платежами и историей
+  /api/admin/orders/{order_id}/status:
+    post:
+      summary: Сменить статус заказа
+      description: 'FR-15. Допустимые переходы: `new → cancelled`, `paid → shipped`, `paid → cancelled`,
+
+        `shipped → delivered`. В `paid` заказ переводит только оплата. При отмене остаток возвращается.
+
+        '
+      requestExamples:
+        application/json:
+          default:
+            value:
+              status: shipped
+              comment: Передан в СДЭК, трек 1234567890
