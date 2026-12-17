@@ -243,7 +243,7 @@ async function main() {
     await compare(browser, token, cart);
 
     const paidId = await checkout(page, "pickup");
-    await button(page, "Оплатить тестовым платежом").click();
+    await button(page, "Перейти к оплате").click();
     await heading(page, "Оплата заказа").waitFor();
     await checkWidth(page, "test payment");
     await button(page, "Оплатить").click();
@@ -272,7 +272,7 @@ async function main() {
     assert.equal(await readStock(), stockBefore - 1);
     await button(page, "Отменить заказ").click();
     await page.locator(".status-pill--cancelled").waitFor();
-    assert.equal(await button(page, "Оплатить тестовым платежом").count(), 0);
+    assert.equal(await button(page, "Перейти к оплате").count(), 0);
     assert.equal(await readStock(), stockBefore);
     await screenshot(page, "order-cancelled-mobile", true);
 
