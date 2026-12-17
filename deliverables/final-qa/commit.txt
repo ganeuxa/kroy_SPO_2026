@@ -1,0 +1,3 @@
+Основная версия приложения: 599a6b8129992d89e403aac0dda75371afee886c
+Изменения CI и нагрузочного скрипта: 21afe52 (feature/varvara-tests-only-based)
+Дополнительные исходники: ci.yml, load_http.py

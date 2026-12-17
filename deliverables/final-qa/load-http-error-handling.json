@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:1/api/products",
+  "warmups_per_run": 0,
+  "total_requests": 4,
+  "total_errors": 4,
+  "results": [
+    {
+      "concurrency": 1,
+      "requests": 2,
+      "duration_s": 0.012,
+      "rps": 172.5,
+      "median_ms": 5.0,
+      "p95_ms": 9.92,
+      "max_ms": 9.92,
+      "errors": 2,
+      "error_samples": [
+        "URLError: <urlopen error [Errno 1] Operation not permitted>",
+        "URLError: <urlopen error [Errno 1] Operation not permitted>"
+      ]
+    },
+    {
+      "concurrency": 2,
+      "requests": 2,
+      "duration_s": 0.0,
+      "rps": 8443.27,
+      "median_ms": 0.1,
+      "p95_ms": 0.14,
+      "max_ms": 0.14,
+      "errors": 2,
+      "error_samples": [
+        "URLError: <urlopen error [Errno 1] Operation not permitted>",
+        "URLError: <urlopen error [Errno 1] Operation not permitted>"
+      ]
+    }
+  ]
+}
