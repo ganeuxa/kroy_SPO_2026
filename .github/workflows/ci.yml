@@ -88,6 +88,12 @@ jobs:
           mkdir -p qa-results
           python -m pytest -v --junitxml=qa-results/pytest.xml
 
+      - name: Run HTTP load check
+        run: >-
+          python tests/load_http.py
+          --url 'http://127.0.0.1:18080/api/products?limit=24'
+          --output qa-results/load-http.json
+
       - name: Measure catalog before and after optimization
         run: |
           set -euo pipefail
