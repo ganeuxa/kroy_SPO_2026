@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import yookassa
 from app.config import settings
 from app.db import get_db
 from app.models import Order, Payment, User
@@ -62,9 +63,15 @@ def create_payment(
     if reason:
         raise HTTPException(status_code=409, detail=reason)
 
+    provider_id, url = str(uuid4()), None
+    if settings.payment_provider == "yookassa":
+        if db.scalar(select(Payment.id).where(Payment.order_id == order.id, Payment.status == "pending")):
+            raise HTTPException(409, "Оплата уже начата в другой вкладке")
+        provider_id, url = yookassa.create(order, idempotency_key)
     payment = Payment(
         order_id=order.id,
-        provider_payment_id=str(uuid4()),
+        provider_payment_id=provider_id,
+        confirmation_url=url,
         amount=order.total_amount,
         status="pending",
         idempotency_key=idempotency_key,
@@ -99,6 +106,10 @@ def get_payment(
     )
     if payment is None:
         raise HTTPException(status_code=404, detail="Платёж не найден")
+    if payment.provider == "yookassa" and payment.status == "pending":
+        result = yookassa.verified_status(payment)
+        if result:
+            return process_notification(TestProviderResultIn(result=result), UUID(payment.provider_payment_id), db, provider="yookassa")
     return payment_out(payment)
 
 
@@ -117,3 +128,24 @@ def test_provider_complete(
         raise HTTPException(status_code=404, detail="Не найдено")
 
     return process_notification(data, provider_payment_id, db)
+
+
+@router.post("/yookassa/webhook", include_in_schema=False)
+def yookassa_webhook(body: dict, db: Session = Depends(get_db)):
+    if settings.payment_provider != "yookassa":
+        raise HTTPException(404, "Не найдено")
+    if body.get("event") not in ("payment.succeeded", "payment.canceled"):
+        return {"ok": True}
+    try:
+        pid = UUID(body["object"]["id"])
+    except (KeyError, ValueError, TypeError, AttributeError):
+        raise HTTPException(400, "Нет идентификатора платежа") from None
+    payment = db.scalar(select(Payment).where(
+        Payment.provider_payment_id == str(pid), Payment.provider == "yookassa"
+    ))
+    if payment and payment.status == "pending":
+        result = yookassa.verified_status(payment)
+        if not result:
+            raise HTTPException(503, "Платёж ещё обрабатывается")
+        process_notification(TestProviderResultIn(result=result), pid, db, provider="yookassa")
+    return {"ok": True}

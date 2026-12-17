@@ -23,10 +23,10 @@ def not_payable(order: Order) -> str | None:
     return None
 
 
-def process_notification(data: TestProviderResultIn, provider_payment_id: UUID, db: Session) -> PaymentOut:
+def process_notification(data: TestProviderResultIn, provider_payment_id: UUID, db: Session, *, provider: str = "test") -> PaymentOut:
     found = db.execute(
         select(Payment.id, Payment.order_id)
-        .where(Payment.provider_payment_id == str(provider_payment_id))
+        .where(Payment.provider_payment_id == str(provider_payment_id), Payment.provider == provider)
     ).first()
     if found is None:
         raise HTTPException(status_code=404, detail="Платёж не найден")
