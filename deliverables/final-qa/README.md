@@ -1,6 +1,6 @@
 # Итоговая проверка Крой
 
-Приложение: коммит 599a6b8129992d89e403aac0dda75371afee886c, main от 26.11.2026.
+Основная версия приложения: main, коммит 599a6b8129992d89e403aac0dda75371afee886c. Дополнение по CI и обработке ошибок нагрузочного скрипта: коммит 21afe52.
 QA-стенд kroy-varvara-nginx-qa, http://127.0.0.1:18080. Не публичный сервер.
 Новые тесты: tests/unit/test_validation.py и tests/load_http.py.
 Основной набор: tests/pytest; сценарий браузера: tests/ux_checkout.cjs.
