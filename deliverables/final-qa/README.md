@@ -38,7 +38,7 @@ docker compose -f docker-compose.test.yml --env-file .env.qa -p kroy-varvara-ngi
 docker compose -f docker-compose.test.yml --env-file .env.qa -p kroy-varvara-nginx-qa exec -T -e PYTHONPATH=/app backend python /tmp/test_validation.py
 ```
 
-Отчёт расширен до 20 страниц: 17 снимков приложения. Дополнительный браузерный прогон: ui-screenshots.txt; заказы 104/105, возврат остатка 8 → 7 → 8, pageErrors пуст. Сценарий съёмки: tests/capture_report_screenshots.cjs.
+Отчёт расширен до 21 страницы: в Word/PDF сохранены снимки приложения из предыдущего браузерного прогона. Дополнительный браузерный прогон: ui-screenshots.txt; заказы 104/105, возврат остатка 8 → 7 → 8, pageErrors пуст. Сценарий съёмки: tests/capture_report_screenshots.cjs.
 
 
 Дополнение к отчёту описывает включение HTTP-нагрузки в GitHub Actions и проверку кода выхода при сетевой ошибке. Артефакт load-http-error-handling.json содержит 4/4 отказа на недоступном адресе; скрипт завершился с кодом 1. Это проверка обработки ошибок, не замер производительности. Полный CI для коммита 21afe52 ещё не подтверждён удалённым запуском.
