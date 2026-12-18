@@ -167,7 +167,7 @@ def payment_out(p: Payment) -> PaymentOut:
         order_id=p.order_id,
         status=p.status,
         amount=p.amount,
-        confirmation_url=f"/pay/test/{p.provider_payment_id}"
+        confirmation_url=(p.confirmation_url if p.provider == "yookassa" else f"/pay/test/{p.provider_payment_id}")
         if p.status == "pending" and p.provider_payment_id
         else None,
         failure_reason=p.failure_reason,

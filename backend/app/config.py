@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     order_payment_ttl_minutes: int = 15
     # test — эмулятор платёжного сервиса внутри backend (docs/stage3/db-design.md, раздел 5)
     payment_provider: str = "test"
+    yookassa_shop_id: str = ""
+    yookassa_secret_key: str = ""
+    yookassa_return_base: str = ""
     # Как часто фоновая задача ищет просроченные заказы
     expire_orders_interval_seconds: int = 60
 
