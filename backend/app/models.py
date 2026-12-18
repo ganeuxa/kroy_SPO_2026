@@ -154,6 +154,7 @@ class Payment(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
+    confirmation_url: Mapped[str | None]
     provider_payment_id: Mapped[str | None] = mapped_column(String(64), unique=True)
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     status: Mapped[str] = mapped_column(String(16), server_default=text("'pending'"))
